@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from otterstack_powerd.fs import FileSystem
-from otterstack_powerd.types import Profile, ProfileConfig
+from kill_bill.fs import FileSystem
+from kill_bill.types import Profile, ProfileConfig
 
 
 class EppError(RuntimeError):

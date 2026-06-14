@@ -6,8 +6,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.config import ConfigError, parse_config
-from otterstack_powerd.types import PolicyBias
+from kill_bill.config import ConfigError, parse_config
+from kill_bill.types import PolicyBias
 
 
 class ConfigTests(unittest.TestCase):

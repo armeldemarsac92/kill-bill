@@ -28,13 +28,13 @@ jobs:
         id: names
         shell: bash
         run: |
-          echo "package=otterstack-powerd" >> "$GITHUB_OUTPUT"
+          echo "package=kill-bill" >> "$GITHUB_OUTPUT"
 
       - name: Resolve package version
         id: version
         shell: bash
         run: |
-          base_version="$(PYTHONPATH=src python -c 'import otterstack_powerd; print(otterstack_powerd.__version__)')"
+          base_version="$(PYTHONPATH=src python -c 'import kill_bill; print(kill_bill.__version__)')"
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             version="${GITHUB_REF_NAME#v}"
           else
@@ -54,7 +54,7 @@ jobs:
         run: python -m compileall -q src tests
 
       - name: Validate sample config
-        run: python bin/otterstack-powerd --check-config --config config/otterstack-powerd.toml
+        run: python bin/kill-bill --check-config --config config/kill-bill.toml
 
       - name: Validate installer
         run: |
@@ -82,7 +82,7 @@ jobs:
       - name: Upload release archive artifact
         uses: actions/upload-artifact@v4
         with:
-          name: otterstack-powerd-release-archive
+          name: kill-bill-release-archive
           path: dist/*.tar.gz
           if-no-files-found: error
 
@@ -103,9 +103,13 @@ jobs:
           Install archive:
 
           \`\`\`bash
+          sha256sum -c ${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}.sha256
           tar -xzf ${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}.tar.gz
           cd ${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}
+          sudo ./deploy/install.sh --dry-run
           sudo ./deploy/install.sh
+          sudo kill-bill --status
+          sudo kill-bill --once --dry-run
           \`\`\`
 
           The archive and SHA256 checksum are attached to this release.
@@ -115,7 +119,7 @@ jobs:
         if: github.ref_type == 'tag'
         uses: softprops/action-gh-release@v2
         with:
-          name: otterstack-powerd ${{ steps.version.outputs.version }}
+          name: kill-bill ${{ steps.version.outputs.version }}
           body_path: dist/release-notes.md
           files: |
             dist/*.tar.gz

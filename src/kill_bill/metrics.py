@@ -6,9 +6,9 @@ from pathlib import Path
 import os
 import re
 
-from otterstack_powerd.fs import FileSystem
-from otterstack_powerd.ports import Clock
-from otterstack_powerd.types import MetricWarning, Observation
+from kill_bill.fs import FileSystem
+from kill_bill.ports import Clock
+from kill_bill.types import MetricWarning, Observation
 
 
 _PSI_AVG60_RE = re.compile(r"\bavg60=(?P<value>[0-9.]+)")

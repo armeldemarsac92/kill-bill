@@ -7,8 +7,8 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.config import load_config
-from otterstack_powerd.types import PolicyBias
+from kill_bill.config import load_config
+from kill_bill.types import PolicyBias
 
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -16,7 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class InstallAssetsTests(unittest.TestCase):
     def test_sample_config_loads(self) -> None:
-        config = load_config(REPO_ROOT / "config/otterstack-powerd.toml")
+        config = load_config(REPO_ROOT / "config/kill-bill.toml")
 
         self.assertEqual(PolicyBias.NORMAL, config.policy_bias)
         self.assertEqual(32, config.logical_cpu_count)
@@ -45,13 +45,13 @@ class InstallAssetsTests(unittest.TestCase):
 
         self.assertEqual("", result.stderr)
         self.assertEqual(0, result.returncode)
-        self.assertIn("otterstack-powerd install complete", result.stdout)
+        self.assertIn("kill-bill install complete", result.stdout)
 
     def test_service_unit_uses_runtime_state_directory(self) -> None:
-        unit = (REPO_ROOT / "systemd/otterstack-powerd.service").read_text(encoding="utf-8")
+        unit = (REPO_ROOT / "systemd/kill-bill.service").read_text(encoding="utf-8")
 
-        self.assertIn("RuntimeDirectory=otterstack-powerd", unit)
-        self.assertIn("ReadWritePaths=/run/otterstack-powerd /sys/devices/system/cpu/cpufreq", unit)
+        self.assertIn("RuntimeDirectory=kill-bill", unit)
+        self.assertIn("ReadWritePaths=/run/kill-bill /sys/devices/system/cpu/cpufreq", unit)
         self.assertNotIn("StateDirectory=", unit)
 
 

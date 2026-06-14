@@ -6,15 +6,15 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.fs import MemoryFileSystem
-from otterstack_powerd.state import JsonStateStore
-from otterstack_powerd.types import Observation, Profile, RuntimeState
+from kill_bill.fs import MemoryFileSystem
+from kill_bill.state import JsonStateStore
+from kill_bill.types import Observation, Profile, RuntimeState
 
 
 class StateTests(unittest.TestCase):
     def test_round_trips_runtime_state(self) -> None:
         fs = MemoryFileSystem({})
-        path = Path("/run/otterstack-powerd/state.json")
+        path = Path("/run/kill-bill/state.json")
         store = JsonStateStore(fs, path)
         state = RuntimeState(
             active_profile=Profile.HIGH,
@@ -34,7 +34,7 @@ class StateTests(unittest.TestCase):
     def test_missing_or_invalid_state_returns_default(self) -> None:
         self.assertEqual(RuntimeState(), JsonStateStore(MemoryFileSystem({})).load())
 
-        fs = MemoryFileSystem({"/run/otterstack-powerd/state.json": "not json"})
+        fs = MemoryFileSystem({"/run/kill-bill/state.json": "not json"})
         self.assertEqual(RuntimeState(), JsonStateStore(fs).load())
 
 

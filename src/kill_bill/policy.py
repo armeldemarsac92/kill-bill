@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 
-from otterstack_powerd.types import Observation, PolicyDecision, PowerdConfig, Profile, RuntimeState
+from kill_bill.types import Observation, PolicyDecision, KillBillConfig, Profile, RuntimeState
 
 
 _PROFILE_RANK = {
@@ -17,7 +17,7 @@ _PROFILE_RANK = {
 class AdaptivePolicy:
     def decide(
         self,
-        config: PowerdConfig,
+        config: KillBillConfig,
         state: RuntimeState,
         observation: Observation,
     ) -> PolicyDecision:
@@ -80,7 +80,7 @@ class AdaptivePolicy:
             cooldown_remaining_seconds=cooldown_remaining,
         )
 
-    def _is_idle(self, config: PowerdConfig, observation: Observation) -> bool:
+    def _is_idle(self, config: KillBillConfig, observation: Observation) -> bool:
         thresholds = config.thresholds
         checks = (
             _under(observation.cpu_utilization_percent, thresholds.cpu_low_percent),
@@ -91,7 +91,7 @@ class AdaptivePolicy:
         )
         return all(checks)
 
-    def _should_leave_low(self, config: PowerdConfig, observation: Observation) -> bool:
+    def _should_leave_low(self, config: KillBillConfig, observation: Observation) -> bool:
         thresholds = config.thresholds
         checks = (
             _over(observation.cpu_utilization_percent, thresholds.cpu_leave_low_percent),
@@ -102,7 +102,7 @@ class AdaptivePolicy:
         )
         return any(checks) or bool(observation.warnings)
 
-    def _is_high(self, config: PowerdConfig, observation: Observation) -> bool:
+    def _is_high(self, config: KillBillConfig, observation: Observation) -> bool:
         thresholds = config.thresholds
         checks = (
             _over(observation.cpu_utilization_percent, thresholds.cpu_high_percent),
@@ -113,7 +113,7 @@ class AdaptivePolicy:
         )
         return any(checks)
 
-    def _cooldown_remaining(self, config: PowerdConfig, state: RuntimeState, now: float) -> float:
+    def _cooldown_remaining(self, config: KillBillConfig, state: RuntimeState, now: float) -> float:
         elapsed = now - state.last_change_monotonic
         if elapsed >= config.timing.cooldown_seconds:
             return 0.0

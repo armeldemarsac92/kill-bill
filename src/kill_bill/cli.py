@@ -1,4 +1,4 @@
-"""Command line interface for otterstack-powerd."""
+"""Command line interface for kill-bill."""
 
 from __future__ import annotations
 
@@ -9,20 +9,20 @@ import time
 import sys
 from typing import Sequence
 
-from otterstack_powerd import __version__
-from otterstack_powerd.config import ConfigError, load_config
-from otterstack_powerd.epp import EppError, SysfsEppWriter, detect_profile
-from otterstack_powerd.fs import LocalFileSystem
-from otterstack_powerd.metrics import LinuxMetricsReader, SystemClock
-from otterstack_powerd.policy import AdaptivePolicy, applied_state
-from otterstack_powerd.reporting import StdoutReporter, format_change, format_status
-from otterstack_powerd.state import JsonStateStore
+from kill_bill import __version__
+from kill_bill.config import ConfigError, load_config
+from kill_bill.epp import EppError, SysfsEppWriter, detect_profile
+from kill_bill.fs import LocalFileSystem
+from kill_bill.metrics import LinuxMetricsReader, SystemClock
+from kill_bill.policy import AdaptivePolicy, applied_state
+from kill_bill.reporting import StdoutReporter, format_change, format_status
+from kill_bill.state import JsonStateStore
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="otterstack-powerd",
-        description="Adaptive CPU EPP manager for otterstack hosts.",
+        prog="kill-bill",
+        description="Adaptive CPU EPP manager for Linux hosts.",
     )
     parser.add_argument(
         "--version",
@@ -31,7 +31,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--config",
-        default="/etc/otterstack-powerd.toml",
+        default="/etc/kill-bill.toml",
         help="Path to the TOML config file.",
     )
     parser.add_argument(
@@ -66,7 +66,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--state-file",
-        default="/run/otterstack-powerd/state.json",
+        default="/run/kill-bill/state.json",
         help=argparse.SUPPRESS,
     )
     return parser
@@ -109,7 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
 
-class PowerdApplication:
+class KillBillApplication:
     def __init__(
         self,
         config,
@@ -172,7 +172,7 @@ class PowerdApplication:
 def _build_app(config, proc_root: Path, sys_root: Path, state_file: Path, reporter):
     fs = LocalFileSystem()
     clock = SystemClock()
-    return PowerdApplication(
+    return KillBillApplication(
         config=config,
         metrics_reader=LinuxMetricsReader(
             fs,

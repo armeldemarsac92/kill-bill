@@ -7,9 +7,9 @@ from pathlib import Path
 from typing import Any
 import tomllib
 
-from otterstack_powerd.types import (
+from kill_bill.types import (
     PolicyBias,
-    PowerdConfig,
+    KillBillConfig,
     ProfileConfig,
     ThresholdConfig,
     TimingConfig,
@@ -20,11 +20,11 @@ class ConfigError(ValueError):
     """Raised when configuration cannot be parsed or validated."""
 
 
-def load_config(path: Path) -> PowerdConfig:
+def load_config(path: Path) -> KillBillConfig:
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
-        return PowerdConfig.for_bias(PolicyBias.NORMAL)
+        return KillBillConfig.for_bias(PolicyBias.NORMAL)
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(str(exc)) from exc
 
@@ -33,9 +33,9 @@ def load_config(path: Path) -> PowerdConfig:
     return parse_config(data)
 
 
-def parse_config(data: dict[str, Any]) -> PowerdConfig:
+def parse_config(data: dict[str, Any]) -> KillBillConfig:
     bias = _parse_bias(data.get("policy_bias", PolicyBias.NORMAL.value))
-    config = PowerdConfig.for_bias(bias)
+    config = KillBillConfig.for_bias(bias)
 
     logical_cpu_count = data.get("logical_cpu_count")
     if logical_cpu_count is not None:
@@ -76,7 +76,7 @@ def _apply_table(instance: object, value: object, table_name: str) -> object:
     return replace(instance, **value)
 
 
-def _validate_config(config: PowerdConfig) -> None:
+def _validate_config(config: KillBillConfig) -> None:
     for name in fields(ProfileConfig):
         value = getattr(config.profiles, name.name)
         if not isinstance(value, str) or not value:

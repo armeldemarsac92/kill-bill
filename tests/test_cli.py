@@ -9,7 +9,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.cli import main
+from kill_bill.cli import main
 
 
 class CliTests(unittest.TestCase):
@@ -23,7 +23,7 @@ class CliTests(unittest.TestCase):
 
             self.assertEqual(0, code)
             text = output.getvalue()
-            self.assertIn("otterstack-powerd status", text)
+            self.assertIn("kill-bill status", text)
             self.assertIn("selected_profile:", text)
             self.assertIn("current_epp:", text)
 
@@ -59,8 +59,8 @@ class HostFixture:
         self.root = root
         self.proc_root = root / "proc"
         self.sys_root = root / "sys"
-        self.state_file = root / "run/otterstack-powerd/state.json"
-        self.config_file = root / "otterstack-powerd.toml"
+        self.state_file = root / "run/kill-bill/state.json"
+        self.config_file = root / "kill-bill.toml"
         self.epp_path = (
             self.sys_root
             / "devices/system/cpu/cpufreq/policy0/energy_performance_preference"

@@ -11,18 +11,18 @@ def _add_package_path() -> None:
     script_path = Path(__file__).resolve()
     candidates = [
         script_path.parents[1] / "src",
-        Path("/usr/local/lib/otterstack-powerd"),
+        Path("/usr/local/lib/kill-bill"),
     ]
 
     for candidate in candidates:
-        if (candidate / "otterstack_powerd").is_dir():
+        if (candidate / "kill_bill").is_dir():
             sys.path.insert(0, str(candidate))
             return
 
 
 _add_package_path()
 
-from otterstack_powerd.cli import main
+from kill_bill.cli import main
 
 
 if __name__ == "__main__":

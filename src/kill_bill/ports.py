@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Protocol
 
-from otterstack_powerd.types import Observation, PolicyDecision, PowerdConfig, RuntimeState
+from kill_bill.types import Observation, PolicyDecision, KillBillConfig, RuntimeState
 
 
 class Clock(Protocol):
@@ -28,7 +28,7 @@ class MetricsReader(Protocol):
 class Policy(Protocol):
     def decide(
         self,
-        config: PowerdConfig,
+        config: KillBillConfig,
         state: RuntimeState,
         observation: Observation,
     ) -> PolicyDecision:

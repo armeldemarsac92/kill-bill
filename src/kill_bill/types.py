@@ -121,7 +121,7 @@ class TimingConfig:
 
 
 @dataclass(frozen=True)
-class PowerdConfig:
+class KillBillConfig:
     policy_bias: PolicyBias = PolicyBias.NORMAL
     logical_cpu_count: int | None = None
     profiles: ProfileConfig = field(default_factory=ProfileConfig)
@@ -129,7 +129,7 @@ class PowerdConfig:
     timing: TimingConfig = field(default_factory=TimingConfig)
 
     @classmethod
-    def for_bias(cls, bias: PolicyBias) -> "PowerdConfig":
+    def for_bias(cls, bias: PolicyBias) -> "KillBillConfig":
         return cls(
             policy_bias=bias,
             thresholds=ThresholdConfig.for_bias(bias),

@@ -15,7 +15,7 @@ class WorkflowAssetsTests(unittest.TestCase):
 
         self.assertIn("python -m unittest discover -s tests", workflow)
         self.assertIn("python -m compileall -q src tests", workflow)
-        self.assertIn("python bin/otterstack-powerd --check-config", workflow)
+        self.assertIn("python bin/kill-bill --check-config", workflow)
         self.assertIn("tar -czf", workflow)
         self.assertNotIn("docker/", workflow.lower())
         self.assertNotIn("docker/build-push-action", workflow.lower())

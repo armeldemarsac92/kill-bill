@@ -1,4 +1,4 @@
-"""Adaptive CPU EPP manager for otterstack hosts."""
+"""Adaptive CPU EPP manager for Linux hosts."""
 
 from __future__ import annotations
 

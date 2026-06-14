@@ -7,13 +7,13 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.policy import AdaptivePolicy
-from otterstack_powerd.types import Observation, PowerdConfig, Profile, RuntimeState
+from kill_bill.policy import AdaptivePolicy
+from kill_bill.types import Observation, KillBillConfig, Profile, RuntimeState
 
 
 class PolicyTests(unittest.TestCase):
     def test_enters_low_after_sustained_idle(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(
             active_profile=Profile.NORMAL,
             idle_since_monotonic=0.0,
@@ -26,7 +26,7 @@ class PolicyTests(unittest.TestCase):
         self.assertIn("idle demand sustained", decision.reasons)
 
     def test_missing_metric_prevents_low(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(
             active_profile=Profile.NORMAL,
             idle_since_monotonic=0.0,
@@ -39,7 +39,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(Profile.NORMAL, decision.target_profile)
 
     def test_cooldown_blocks_downward_change(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(
             active_profile=Profile.NORMAL,
             idle_since_monotonic=0.0,
@@ -52,7 +52,7 @@ class PolicyTests(unittest.TestCase):
         self.assertGreater(decision.cooldown_remaining_seconds, 0.0)
 
     def test_enters_high_after_sustained_high_demand(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(
             active_profile=Profile.NORMAL,
             high_since_monotonic=0.0,
@@ -64,7 +64,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(Profile.HIGH, decision.target_profile)
 
     def test_leaves_low_after_sustained_exit_signal(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(
             active_profile=Profile.LOW,
             leave_low_since_monotonic=0.0,
@@ -76,7 +76,7 @@ class PolicyTests(unittest.TestCase):
         self.assertEqual(Profile.NORMAL, decision.target_profile)
 
     def test_leaves_low_when_idle_is_not_proven(self) -> None:
-        config = PowerdConfig()
+        config = KillBillConfig()
         state = RuntimeState(active_profile=Profile.LOW)
         observation = replace(self._idle_observation(10.0), network_bytes_per_sec=None)
 

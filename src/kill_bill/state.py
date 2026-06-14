@@ -6,12 +6,12 @@ from dataclasses import asdict
 from pathlib import Path
 import json
 
-from otterstack_powerd.fs import FileSystem
-from otterstack_powerd.types import MetricWarning, Observation, Profile, RuntimeState
+from kill_bill.fs import FileSystem
+from kill_bill.types import MetricWarning, Observation, Profile, RuntimeState
 
 
 class JsonStateStore:
-    def __init__(self, fs: FileSystem, path: Path = Path("/run/otterstack-powerd/state.json")) -> None:
+    def __init__(self, fs: FileSystem, path: Path = Path("/run/kill-bill/state.json")) -> None:
         self._fs = fs
         self._path = path
 

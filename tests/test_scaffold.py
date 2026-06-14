@@ -6,8 +6,8 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.cli import build_parser
-from otterstack_powerd.types import Profile, ProfileConfig
+from kill_bill.cli import build_parser
+from kill_bill.types import Profile, ProfileConfig
 
 
 class ScaffoldTests(unittest.TestCase):

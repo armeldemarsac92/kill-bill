@@ -6,9 +6,9 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.epp import EppError, SysfsEppWriter, detect_profile
-from otterstack_powerd.fs import MemoryFileSystem
-from otterstack_powerd.types import Profile, ProfileConfig
+from kill_bill.epp import EppError, SysfsEppWriter, detect_profile
+from kill_bill.fs import MemoryFileSystem
+from kill_bill.types import Profile, ProfileConfig
 
 
 class EppTests(unittest.TestCase):

@@ -1,1 +1,1 @@
-"""Test package for otterstack-powerd."""
+"""Test package for kill-bill."""

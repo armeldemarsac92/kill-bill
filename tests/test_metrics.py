@@ -6,9 +6,9 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from otterstack_powerd.fs import MemoryFileSystem
-from otterstack_powerd.metrics import LinuxMetricsReader
-from otterstack_powerd.types import Observation
+from kill_bill.fs import MemoryFileSystem
+from kill_bill.metrics import LinuxMetricsReader
+from kill_bill.types import Observation
 
 
 class FakeClock:

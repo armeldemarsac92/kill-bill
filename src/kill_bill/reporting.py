@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from otterstack_powerd.types import Observation, PolicyDecision, PowerdConfig, RuntimeState
+from kill_bill.types import Observation, PolicyDecision, KillBillConfig, RuntimeState
 
 
 class StdoutReporter:
@@ -13,14 +13,14 @@ class StdoutReporter:
 
 
 def format_status(
-    config: PowerdConfig,
+    config: KillBillConfig,
     state: RuntimeState,
     observation: Observation,
     decision: PolicyDecision,
     current_epp: dict[Path, str],
 ) -> str:
     lines = [
-        "otterstack-powerd status",
+        "kill-bill status",
         f"  bias: {config.policy_bias.value}",
         f"  active_profile: {state.active_profile.value}",
         f"  selected_profile: {decision.target_profile.value}",

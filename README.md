@@ -1,13 +1,13 @@
-![otterstack-powerd illustration](illustration.png)
+![kill-bill illustration](illustration.png)
 
 # kill-bill
 
-`kill-bill` currently ships `otterstack-powerd`, a conservative adaptive CPU EPP
-manager for Linux hosts using `amd-pstate-epp`.
+`kill-bill` is a conservative adaptive CPU EPP manager for Linux hosts using
+`amd-pstate-epp`.
 
-## otterstack-powerd
+## CPU EPP Manager
 
-`otterstack-powerd` changes only:
+`kill-bill` changes only:
 
 ```text
 /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference
@@ -27,49 +27,71 @@ throughput. It uses sustained windows and cooldowns to avoid flapping. The
 `policy_bias` config value selects conservative presets: `power`, `normal`, or
 `performance`. Explicit threshold values in TOML override the preset.
 
-## Local Usage
+## Install From Release Archive
 
-Run from source:
+Download a release archive and its checksum from the GitHub release page, then
+verify and install it:
 
 ```bash
-rtk python3 bin/otterstack-powerd --check-config --config config/otterstack-powerd.toml
-rtk python3 bin/otterstack-powerd --status --config config/otterstack-powerd.toml
-rtk sudo python3 bin/otterstack-powerd --once --dry-run --config config/otterstack-powerd.toml
+sha256sum -c kill-bill-<version>.sha256
+tar -xzf kill-bill-<version>.tar.gz
+cd kill-bill-<version>
+sudo ./deploy/install.sh --dry-run
+sudo ./deploy/install.sh
 ```
 
-Install locally:
+Validate the installed command before enabling the service:
 
 ```bash
-rtk sudo ./deploy/install.sh --dry-run
-rtk sudo ./deploy/install.sh
-rtk sudo otterstack-powerd --status
-rtk sudo otterstack-powerd --once --dry-run
-rtk sudo otterstack-powerd --once
+sudo kill-bill --check-config
+sudo kill-bill --status
+sudo kill-bill --once --dry-run
+sudo kill-bill --once
 ```
 
 Enable the service only after one-shot validation:
 
 ```bash
-rtk sudo systemctl enable --now otterstack-powerd.service
+sudo systemctl enable --now kill-bill.service
 ```
 
 The installer refuses to enable or start the service when `auto-cpufreq` is
 active or enabled. It never disables or removes `auto-cpufreq` automatically.
 
+## Source Checkout Usage
+
+Run from source:
+
+```bash
+python3 bin/kill-bill --check-config --config config/kill-bill.toml
+python3 bin/kill-bill --status --config config/kill-bill.toml
+sudo python3 bin/kill-bill --once --dry-run --config config/kill-bill.toml
+```
+
+Install locally:
+
+```bash
+sudo ./deploy/install.sh --dry-run
+sudo ./deploy/install.sh
+sudo kill-bill --status
+sudo kill-bill --once --dry-run
+sudo kill-bill --once
+```
+
 ## Validation
 
 ```bash
-rtk proxy grep -H . \
+grep -H . \
   /sys/devices/system/cpu/cpufreq/policy0/scaling_driver \
   /sys/devices/system/cpu/cpufreq/policy0/scaling_governor \
   /sys/devices/system/cpu/cpufreq/policy0/energy_performance_preference \
   /sys/devices/system/cpu/cpufreq/policy0/energy_performance_available_preferences
 
-rtk proxy grep -H . /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference
+grep -H . /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference
 ```
 
 Run tests:
 
 ```bash
-rtk python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests
 ```

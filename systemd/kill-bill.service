@@ -1,19 +1,19 @@
 [Unit]
-Description=Otterstack adaptive CPU EPP manager
+Description=Kill Bill adaptive CPU EPP manager
 After=local-fs.target
 ConditionPathExistsGlob=/sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference
 
 [Service]
 Type=simple
-ExecStart=/usr/local/sbin/otterstack-powerd --config /etc/otterstack-powerd.toml
+ExecStart=/usr/local/sbin/kill-bill --config /etc/kill-bill.toml
 Restart=on-failure
 RestartSec=10s
-RuntimeDirectory=otterstack-powerd
+RuntimeDirectory=kill-bill
 NoNewPrivileges=yes
 PrivateTmp=yes
 ProtectHome=yes
 ProtectSystem=strict
-ReadWritePaths=/run/otterstack-powerd /sys/devices/system/cpu/cpufreq
+ReadWritePaths=/run/kill-bill /sys/devices/system/cpu/cpufreq
 
 [Install]
 WantedBy=multi-user.target

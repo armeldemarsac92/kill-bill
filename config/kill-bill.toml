@@ -1,4 +1,4 @@
-# otterstack-powerd v1 manages only:
+# kill-bill v1 manages only:
 # /sys/devices/system/cpu/cpufreq/policy*/energy_performance_preference
 
 policy_bias = "normal"
