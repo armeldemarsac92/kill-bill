@@ -1,3 +1,5 @@
+![otterstack-powerd illustration](illustration.png)
+
 # kill-bill
 
 `kill-bill` currently ships `otterstack-powerd`, a conservative adaptive CPU EPP
