@@ -1,0 +1,122 @@
+name: Publish Artifacts
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*.*.*"
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.13"
+
+jobs:
+  publish:
+    name: Test and publish
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Resolve package names
+        id: names
+        shell: bash
+        run: |
+          echo "package=otterstack-powerd" >> "$GITHUB_OUTPUT"
+
+      - name: Resolve package version
+        id: version
+        shell: bash
+        run: |
+          base_version="$(PYTHONPATH=src python -c 'import otterstack_powerd; print(otterstack_powerd.__version__)')"
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="${base_version}-${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests
+
+      - name: Compile Python sources
+        run: python -m compileall -q src tests
+
+      - name: Validate sample config
+        run: python bin/otterstack-powerd --check-config --config config/otterstack-powerd.toml
+
+      - name: Validate installer
+        run: |
+          bash -n deploy/install.sh
+          ./deploy/install.sh --dry-run
+
+      - name: Build release archive
+        shell: bash
+        run: |
+          package="${{ steps.names.outputs.package }}"
+          version="${{ steps.version.outputs.version }}"
+          mkdir -p dist
+          tar -czf "dist/${package}-${version}.tar.gz" \
+            --transform "s,^,${package}-${version}/," \
+            LICENSE \
+            README.md \
+            illustration.png \
+            bin \
+            config \
+            deploy \
+            src \
+            systemd \
+            tests
+
+      - name: Upload release archive artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: otterstack-powerd-release-archive
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+      - name: Generate release checksums
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          cd dist
+          sha256sum *.tar.gz > "${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}.sha256"
+
+      - name: Write release notes
+        if: github.ref_type == 'tag'
+        shell: bash
+        run: |
+          cat > dist/release-notes.md <<EOF
+          ## Artifacts
+
+          Install archive:
+
+          \`\`\`bash
+          tar -xzf ${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}.tar.gz
+          cd ${{ steps.names.outputs.package }}-${{ steps.version.outputs.version }}
+          sudo ./deploy/install.sh
+          \`\`\`
+
+          The archive and SHA256 checksum are attached to this release.
+          EOF
+
+      - name: Create GitHub Release
+        if: github.ref_type == 'tag'
+        uses: softprops/action-gh-release@v2
+        with:
+          name: otterstack-powerd ${{ steps.version.outputs.version }}
+          body_path: dist/release-notes.md
+          files: |
+            dist/*.tar.gz
+            dist/*.sha256
