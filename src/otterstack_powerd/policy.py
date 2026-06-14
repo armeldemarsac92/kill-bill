@@ -40,15 +40,18 @@ class AdaptivePolicy:
         if high_ready:
             target = Profile.HIGH
             reasons.append("high demand sustained")
-        elif state.active_profile is Profile.LOW and not leave_low_ready:
+        elif state.active_profile is Profile.LOW and idle:
             target = Profile.LOW
-            reasons.append("remaining low; no sustained exit signal")
+            reasons.append("remaining low; idle demand still proven")
         elif idle_ready:
             target = Profile.LOW
             reasons.append("idle demand sustained")
         elif state.active_profile is Profile.LOW and leave_low_ready:
             target = Profile.NORMAL
             reasons.append("leave-low demand sustained")
+        elif state.active_profile is Profile.LOW:
+            target = Profile.NORMAL
+            reasons.append("leaving low; idle demand not proven")
         else:
             target = Profile.NORMAL
             reasons.append("normal baseline")

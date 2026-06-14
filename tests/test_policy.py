@@ -75,6 +75,16 @@ class PolicyTests(unittest.TestCase):
 
         self.assertEqual(Profile.NORMAL, decision.target_profile)
 
+    def test_leaves_low_when_idle_is_not_proven(self) -> None:
+        config = PowerdConfig()
+        state = RuntimeState(active_profile=Profile.LOW)
+        observation = replace(self._idle_observation(10.0), network_bytes_per_sec=None)
+
+        decision = AdaptivePolicy().decide(config, state, observation)
+
+        self.assertEqual(Profile.NORMAL, decision.target_profile)
+        self.assertIn("leaving low; idle demand not proven", decision.reasons)
+
     @staticmethod
     def _idle_observation(timestamp: float) -> Observation:
         return Observation(

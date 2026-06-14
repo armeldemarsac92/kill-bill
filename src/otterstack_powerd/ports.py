@@ -36,6 +36,9 @@ class Policy(Protocol):
 
 
 class EppWriter(Protocol):
+    def policy_paths(self) -> list[Path]:
+        """Return managed EPP policy paths."""
+
     def read_current(self) -> dict[Path, str]:
         """Read current EPP values by policy path."""
 
