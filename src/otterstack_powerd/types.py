@@ -80,6 +80,9 @@ class Observation:
     io_pressure_some_avg60: float | None = None
     network_bytes_per_sec: float | None = None
     warnings: tuple[MetricWarning, ...] = ()
+    _cpu_total: int | None = None
+    _cpu_idle: int | None = None
+    _network_total_bytes: int | None = None
 
 
 @dataclass(frozen=True)
