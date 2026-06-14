@@ -1,0 +1,29 @@
+#!/usr/bin/env python3
+"""Executable wrapper for source and local installs."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import sys
+
+
+def _add_package_path() -> None:
+    script_path = Path(__file__).resolve()
+    candidates = [
+        script_path.parents[1] / "src",
+        Path("/usr/local/lib/otterstack-powerd"),
+    ]
+
+    for candidate in candidates:
+        if (candidate / "otterstack_powerd").is_dir():
+            sys.path.insert(0, str(candidate))
+            return
+
+
+_add_package_path()
+
+from otterstack_powerd.cli import main
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
