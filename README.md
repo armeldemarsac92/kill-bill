@@ -14,13 +14,31 @@
 ```
 
 It does not change governors, min/max frequencies, TDP/PPT/RAPL, suspend state,
-or OpenStack/Kolla services.
+or application services.
 
 Profiles:
 
 - `low`: `balance_power`
 - `normal`: `balance_performance`
 - `high`: `performance`
+
+## Energy Impact
+
+`kill-bill` does not impose a fixed wattage limit and does not cap CPU
+frequency. It changes AMD p-state EPP, which is a hardware/firmware hint for the
+energy-vs-performance tradeoff.
+
+Expected behavior:
+
+- `low` makes the CPU less eager to spend power on boost and rapid performance
+  ramp-up during idle or light-load periods.
+- `normal` restores the balanced preference used for ordinary operation.
+- `high` favors latency and throughput responsiveness when sustained demand is
+  detected.
+
+The exact power savings are platform- and workload-dependent. Under sustained
+heavy load, EPP alone may save little or nothing because it is not a TDP/PPT
+limit.
 
 The policy reads CPU utilization, normalized load, CPU PSI, I/O PSI, and network
 throughput. It uses sustained windows and cooldowns to avoid flapping. The
